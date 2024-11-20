@@ -1,0 +1,187 @@
+// Parsing Logic
+const KINDS = {
+    z: {
+        full: "zoom",
+        directions: ["i", "o"]
+    },
+    r: {
+        full: "rotate",
+        directions: ["cw", "ccw"]
+    },
+    p: {
+        full: "pan",
+        directions: ["u", "d", "l", "r"]
+    },
+    o: {
+        full: "other",
+        directions: []
+    },
+    s: {
+        full: "static",
+        directions: []
+    }
+}
+const DIRECTIONS = {
+    i: "in",
+    o: "out",
+    cw: "clockwise",
+    ccw: "counterclockwise",
+    u: "up",
+    d: "down",
+    l: "left",
+    r: "right",
+}
+function parseWord(word, index, otherOrNoneAlreadyFound=false) {
+    let kindStatus = "valid";
+    let dirStatus = "valid";
+    
+    let length = word.length;
+    let kind = word.slice(0, 1);
+    let direction = word.slice(1, length);
+    // this is ugly, sorry
+    if (otherOrNoneAlreadyFound) {
+        kindStatus = "invalid";
+        dirStatus = "invalid";
+    }
+    else if (kind in KINDS) {
+        let dirs = KINDS[kind].directions;
+        if (dirs.length) {
+            dirStatus = (dirs.indexOf(direction) > -1) ? "valid" : ((direction in DIRECTIONS) ? "invalid" : "unknown");
+            if (!direction.length)
+                kindStatus = "invalid";
+        }
+        else {
+            if (direction.length)
+                dirStatus = "invalid";
+            if (index > 0)
+                kindStatus = "invalid";
+        }
+    } else {
+        kindStatus = "unknown";
+        dirStatus = "unknown";
+    }
+    rv = {
+        kind: kind,
+        dir: direction || null,
+        kindStatus: kindStatus,
+        dirStatus: dirStatus,
+        valid: kindStatus == "valid" && dirStatus == "valid"
+
+    }
+    if (rv.valid) {
+        rv.kindFull = KINDS[kind].full
+        rv.dirFull = DIRECTIONS[direction] || null
+
+    }
+    return rv
+}
+
+
+// Sorry this is gross and horrible
+function parseAndHighlight(value) {
+    let out = [];
+    let words = value.trim().split(" ").filter(x => x.length);
+    let endsWithSpace = value.slice(-1) == " ";
+    let spacer = () => {
+        let el = document.createElement("span");
+        el.classList.add("spacer");
+        return el;
+    }
+    let isOtherOrNone = false;
+    for (let i in words) {
+        resp = parseWord(words[i], i, isOtherOrNone);
+        if (resp.valid && (resp.kindFull == "static" || resp.kindFull == "other") && i == 0)
+            isOtherOrNone = true;
+
+        let kindElement = document.createElement("span");
+        kindElement.innerText = resp.kind;
+        kindElement.classList.add(resp.kindStatus, "kind");
+        out.push(kindElement);
+
+        let dirElement = document.createElement("span");
+        dirElement.innerText = resp.dir;
+        dirElement.classList.add(resp.dirStatus, "direction");
+        out.push(dirElement);
+
+        if (i < words.length - 1 || endsWithSpace)
+            out.push(spacer())
+    }
+    textbox.innerText = "";
+    for (let part of out) {
+        textbox.appendChild(part);
+    }
+
+}
+let CURRENT_ID = null;
+let TEXTBOX_VALUE = "zi rcw"
+let textbox = document.getElementById("input-text")
+let textwrapper = document.getElementById("fake-input")
+let video = document.getElementById("video");
+// Textbox Input
+document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey) 
+        return;
+    switch (e.key) {
+        case "Enter":
+            // Send the value to the server (we don't care about its response right now -- clear the textbox asap)
+            let validationResult = validate(TEXTBOX_VALUE);
+            if (validationResult.errored) {
+                textwrapper.classList.add("shake")
+            } else {
+                // submit is async, so we're just gonna send it off and not care about the promise's return value.
+                submit(validationResult.tags)
+                TEXTBOX_VALUE = "";
+            }
+            break;
+        case "Backspace":
+            TEXTBOX_VALUE = TEXTBOX_VALUE.slice(0, TEXTBOX_VALUE.length - 1);
+            break;
+        case " ":
+            if (TEXTBOX_VALUE.slice(-1) != " ")
+                TEXTBOX_VALUE = TEXTBOX_VALUE + " ";
+            break;
+        default:
+            let char = e.key.toLowerCase();
+            if (e.key.length == 1 && "a" <= char && char <= "z")
+                TEXTBOX_VALUE = TEXTBOX_VALUE + char;
+    }
+    parseAndHighlight(TEXTBOX_VALUE);
+});
+// Make sure the shake animation can be readded
+textwrapper.addEventListener("animationend", () => textwrapper.classList.remove("shake"));
+
+function validate(value) {
+    let words = value.trim().split(" ").filter(x => x.length);
+    let foundOtherOrNone = false;
+    let errored = false;
+    let tags = [];
+    for (let i in words) {
+        resp = parseWord(words[i], i, foundOtherOrNone);
+        if (!resp.valid)
+            return {errored: true}
+        if (resp.kindFull == "static" || resp.kindFull == "other")
+            foundOtherOrNone = true;
+        tags.push({
+            kind: resp.kindFull,
+            directoin: resp.dirFull
+        })
+    }
+    return {
+        errored: false,
+        tags
+    }
+}
+
+async function submit(tags) {
+    console.log(tags)
+}
+
+async function getNext() {
+    let resp = await fetch("/next");
+    let json = await resp.json();
+    CURRENT_ID = json.video_id;
+    video.src = json.video_url;
+}
+
+parseAndHighlight(TEXTBOX_VALUE);
+//getNext();

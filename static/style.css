@@ -1,0 +1,102 @@
+* {
+    background-color: #111;
+    color: #ddd;
+    font-family: hack, "courier new", monospace;
+}
+body {
+    margin: 0;
+    padding: 6% 32px;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+}
+
+#main {
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    overflow: hidden;
+    grid-template:
+        "video" 1fr
+        "." 16px
+        "input" auto
+        "annotation" 25px
+        / 1fr;
+}
+
+#video {
+    grid-area: video;
+    object-fit: contain;
+    width: 100%;
+    height: 100%;
+    justify-self: center;
+    align-self: center;
+}
+#fake-input {
+    grid-area: input;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    font-size: 1.8em;
+    cursor: text;
+    line-height: 2;
+}
+#input-text {
+    white-space: pre;
+}
+
+#fake-input .cursor-animation {
+    user-select: none;
+    margin-left: 2px;
+    color: #bbb;
+    font-weight: bold;
+    animation: 1.5s linear 0s infinite blink;
+}
+
+#input-annotator {
+    grid-area: annotation;
+}
+
+@keyframes blink {
+    from {opacity: 1}
+    49% {opacity: 1}
+    51% {opacity: 0}
+    to {opacity: 0}
+}
+.shake {
+    animation: 0.15s ease 0s 3 shake;
+}
+@keyframes shake {
+    from {transform: translateX(0)}
+    25% {transform: translateX(-10px)}
+    75% {transform: translateX(10px)}
+    to {transform: translateX(0)}
+}
+
+/* syntax highlighting */
+.spacer {
+    display: inline-block;
+    width: 1ch;
+}
+.direction.invalid {
+    color: hsl(0, 90%, 65%);
+}
+.direction.valid {
+    color: hsl(210, 90%, 65%);
+}
+.direction.unknown {
+    color: hsl(40, 65%, 60%);
+}
+.kind.invalid {
+    color: hsl(0, 90%, 65%);
+}
+.kind.valid {
+    color: hsl(130, 80%, 40%);
+}
+.kind.unknown {
+    color: hsl(40, 65%, 60%);
+}
