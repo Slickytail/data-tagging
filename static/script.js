@@ -113,13 +113,14 @@ function parseAndHighlight(value) {
 
 }
 let CURRENT_ID = null;
+let ALL_DONE = false;
 let TEXTBOX_VALUE = "zi rcw"
 let textbox = document.getElementById("input-text")
 let textwrapper = document.getElementById("fake-input")
 let video = document.getElementById("video");
 // Textbox Input
 document.addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey) 
+    if (e.ctrlKey || e.metaKey || ALL_DONE) 
         return;
     switch (e.key) {
         case "Enter":
@@ -154,7 +155,7 @@ textwrapper.addEventListener("animationend", () => textwrapper.classList.remove(
 function validate(value) {
     let words = value.trim().split(" ").filter(x => x.length);
     let foundOtherOrNone = false;
-    let errored = false;
+    let errored = words.length === 0;
     let tags = [];
     for (let i in words) {
         resp = parseWord(words[i], i, foundOtherOrNone);
@@ -168,7 +169,7 @@ function validate(value) {
         })
     }
     return {
-        errored: false,
+        errored: errored,
         tags
     }
 }
@@ -194,8 +195,16 @@ async function getNext() {
     let resp = await fetch("/next");
     let json = await resp.json();
     CURRENT_ID = json.video_id;
-    video.src = json.video_url;
+    if (json.remaining === 0) {
+        video.remove();
+        ALL_DONE = true;
+        TEXTBOX_VALUE = "all done";
+        parseAndHighlight(TEXTBOX_VALUE);
+    }
+    else 
+        video.src = `video/${CURRENT_ID}`;
+    
 }
 
 parseAndHighlight(TEXTBOX_VALUE);
-//getNext();
+getNext();

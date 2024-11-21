@@ -33,13 +33,12 @@ class Motion(BaseModel):
 class TagRequest(BaseModel):
     tag: list[Motion]
 
+
 class Video(BaseModel):
     id: str
-    url: str
     tag: Optional[list[Motion]] = None
 
 
 class NextResponse(BaseModel):
     video_id: Optional[str] = None
-    video_url: Optional[str] = None
     remaining: int
