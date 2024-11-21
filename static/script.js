@@ -129,6 +129,7 @@ document.addEventListener("keydown", (e) => {
                 textwrapper.classList.add("shake")
             } else {
                 // submit is async, so we're just gonna send it off and not care about the promise's return value.
+                // 
                 submit(validationResult.tags)
                 TEXTBOX_VALUE = "";
             }
@@ -163,7 +164,7 @@ function validate(value) {
             foundOtherOrNone = true;
         tags.push({
             kind: resp.kindFull,
-            directoin: resp.dirFull
+            direction: resp.dirFull
         })
     }
     return {
@@ -173,7 +174,20 @@ function validate(value) {
 }
 
 async function submit(tags) {
-    console.log(tags)
+    // send this off first because getNext will mutate CURRENT_ID
+    let resp = fetch(`/tag/${CURRENT_ID}`, {
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({tag: tags}),
+        method: "post"
+    })
+    // then try to fetch the next video
+    let next = getNext();
+    // wait for both to be done
+    await resp;
+    await next;
 }
 
 async function getNext() {

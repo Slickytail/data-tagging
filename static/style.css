@@ -68,12 +68,12 @@ body {
     to {opacity: 0}
 }
 .shake {
-    animation: 0.15s ease 0s 3 shake;
+    animation: 0.14s ease 0s 3 shake;
 }
 @keyframes shake {
     from {transform: translateX(0)}
-    25% {transform: translateX(-10px)}
-    75% {transform: translateX(10px)}
+    25% {transform: translateX(-8px)}
+    75% {transform: translateX(8px)}
     to {transform: translateX(0)}
 }
 

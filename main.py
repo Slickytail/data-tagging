@@ -1,4 +1,5 @@
 from collections import deque
+import logging
 
 from fastapi import FastAPI, Response
 from fastapi.responses import FileResponse
@@ -6,11 +7,12 @@ from fastapi.staticfiles import StaticFiles
 
 from server import datamodel as dm
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 # App State
-print("Loading videos")
 videos: dict[str, dm.Video] = {}
 to_be_processed = deque([k for k, v in videos.items() if v.tag is None])
-print(f"Got {len(videos)} videos ({len(to_be_processed)} untagged)")
+logger.info(f"Got {len(videos)} videos ({len(to_be_processed)} untagged)")
 
 app = FastAPI()
 
@@ -24,7 +26,7 @@ async def index():
 
 
 @app.post("/tag/{video_id}")
-async def tag(video_id, result: dm.Tag, response: Response):
+async def tag(video_id, result: dm.TagRequest, response: Response):
     # check that the video exists in `videos`
     if video_id not in videos:
         response.status_code = 400
@@ -43,7 +45,7 @@ async def tag(video_id, result: dm.Tag, response: Response):
         return
 
     # now we set the tag
-    videos[video_id].tag = result
+    videos[video_id].tag = result.tag
 
     # should we sync the database or something??
 

@@ -30,14 +30,13 @@ class Motion(BaseModel):
         return self
 
 
-class Tag(BaseModel):
-    result: list[Motion]
-
+class TagRequest(BaseModel):
+    tag: list[Motion]
 
 class Video(BaseModel):
     id: str
     url: str
-    tag: Optional[Tag] = None
+    tag: Optional[list[Motion]] = None
 
 
 class NextResponse(BaseModel):
