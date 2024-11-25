@@ -112,22 +112,26 @@ function parseAndHighlight(value) {
     }
 
 }
+const HELP_KEY = "Shift";
 let CURRENT_ID = null;
+let NEXT_ID = null;
 let ALL_DONE = false;
 let TEXTBOX_VALUE = "zi rcw"
-let textbox = document.getElementById("input-text")
-let textwrapper = document.getElementById("fake-input")
-let video = document.getElementById("video");
+let videos = Array.from(document.getElementsByTagName("video"));
 // Textbox Input
 document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || ALL_DONE) 
         return;
     switch (e.key) {
+        case HELP_KEY:
+            help.classList.remove("hidden");
+            e.preventDefault();
+            break;
         case "Enter":
             // Send the value to the server (we don't care about its response right now -- clear the textbox asap)
             let validationResult = validate(TEXTBOX_VALUE);
             if (validationResult.errored) {
-                textwrapper.classList.add("shake")
+                terminal.classList.add("shake")
             } else {
                 // submit is async, so we're just gonna send it off and not care about the promise's return value.
                 // 
@@ -149,8 +153,16 @@ document.addEventListener("keydown", (e) => {
     }
     parseAndHighlight(TEXTBOX_VALUE);
 });
+document.addEventListener("keyup", (e) => {
+    switch (e.key) {
+        case HELP_KEY:
+            help.classList.add("hidden");
+            e.preventDefault();
+            break;
+    }
+});
 // Make sure the shake animation can be readded
-textwrapper.addEventListener("animationend", () => textwrapper.classList.remove("shake"));
+terminal.addEventListener("animationend", () => terminal.classList.remove("shake"));
 
 function validate(value) {
     let words = value.trim().split(" ").filter(x => x.length);
@@ -191,20 +203,45 @@ async function submit(tags) {
     await next;
 }
 
+
 async function getNext() {
-    let resp = await fetch("/next");
-    let json = await resp.json();
-    CURRENT_ID = json.video_id;
-    if (json.remaining === 0) {
-        video.remove();
+    // if we've reached the end of the queue, time to stop
+    if (NEXT_ID === null) {
         ALL_DONE = true;
         TEXTBOX_VALUE = "all done";
         parseAndHighlight(TEXTBOX_VALUE);
+        return;
     }
-    else 
-        video.src = `video/${CURRENT_ID}`;
-    
+    // go grab the next one
+    let resp = await fetch("/next");
+    let json = await resp.json();
+    CURRENT_ID = NEXT_ID;
+    NEXT_ID = json.video_id;
+    // Flip the videos
+    videos[1].classList.remove("hidden");
+    videos[0].classList.add("hidden");
+    // Play the animation on the newly-visible video
+    videos[1].classList.add("probably-loading");
+    videos[0].classList.remove("probably-loading");
+    // Seek the newly-visible video to the beginning
+    videos[1].currentTime = 0.0;
+    // Set the newly-hidden video to load the next URL
+    videos[0].src = `video/${NEXT_ID}`;
+    // switch the order
+    videos = [videos[1], videos[0]];
 }
+videos.map(x => x.addEventListener("animationend", () => x.classList.remove("probably-loading")));
 
-parseAndHighlight(TEXTBOX_VALUE);
-getNext();
+(async function init() {
+    // set up the highlighting
+    parseAndHighlight(TEXTBOX_VALUE);
+    // fetch a video to put on the back
+    let resp = await fetch("/next");
+    let json = await resp.json();
+    NEXT_ID = json.video_id;
+    videos[1].src = `video/${NEXT_ID}`;
+    // Okay, now let's flip the buffer
+    await getNext();
+
+})();
+

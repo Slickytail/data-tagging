@@ -5,7 +5,7 @@
 }
 body {
     margin: 0;
-    padding: 6% 32px;
+    padding: 5% 24px;
     position: absolute;
     top: 0;
     bottom: 0;
@@ -24,19 +24,28 @@ body {
         "video" 1fr
         "." 16px
         "input" auto
-        "annotation" 25px
+        "." 25px
         / 1fr;
 }
 
-#video {
+video {
     grid-area: video;
     object-fit: contain;
-    width: 100%;
-    height: 100%;
+    max-width: 98%;
+    max-height: 98%;
     justify-self: center;
     align-self: center;
+    z-index: 1;
+    position: relative;
+    pointer-events: none;
 }
-#fake-input {
+.hidden {
+    opacity: 0 !important;
+}
+video.probably-loading {
+    animation: 0.3s ease 0s glow;
+}
+#terminal {
     grid-area: input;
     display: flex;
     flex-direction: row;
@@ -45,36 +54,40 @@ body {
     cursor: text;
     line-height: 2;
 }
-#input-text {
+#textbox {
     white-space: pre;
 }
 
-#fake-input .cursor-animation {
+#terminal .cursor-animation {
     user-select: none;
     margin-left: 2px;
-    color: #bbb;
+    color: #aaa;
     font-weight: bold;
     animation: 1.5s linear 0s infinite blink;
 }
 
-#input-annotator {
-    grid-area: annotation;
+#help {
+    position: fixed;
+    z-index: 2;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background-color: #111;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.help-inner {
+    white-space: pre;
+    color: #aaa;
+    padding: 25px;
+    margin-left: 10px;
+    margin-bottom: 100px;
+    font-size: 1.25em;
 }
 
-@keyframes blink {
-    from {opacity: 1}
-    49% {opacity: 1}
-    51% {opacity: 0}
-    to {opacity: 0}
-}
 .shake {
     animation: 0.14s ease 0s 3 shake;
-}
-@keyframes shake {
-    from {transform: translateX(0)}
-    25% {transform: translateX(-8px)}
-    75% {transform: translateX(8px)}
-    to {transform: translateX(0)}
 }
 
 /* syntax highlighting */
@@ -100,3 +113,32 @@ body {
 .kind.unknown {
     color: hsl(40, 65%, 60%);
 }
+
+/* animations */
+@keyframes blink {
+    from {opacity: 1}
+    49% {opacity: 1}
+    51% {opacity: 0}
+    to {opacity: 0}
+}
+
+@keyframes shake {
+    from {transform: translateX(0)}
+    25% {transform: translateX(-8px)}
+    75% {transform: translateX(8px)}
+    to {transform: translateX(0)}
+}
+
+@keyframes glow {
+    from {
+        filter: unset;
+    }
+    50% {
+        filter: blur(10px) brightness(140%) grayscale(30%);
+    }
+    to {
+        filter: unset;
+    }
+}
+
+

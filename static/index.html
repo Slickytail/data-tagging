@@ -8,13 +8,34 @@
     </head>
     <body>
         <div id="main">
-            <video id="video" autoplay loop muted src="media/placeholder.mp4"></video>
-            <div id="fake-input">
-                <div id="input-text">zi rcw</div>
+            <video class="probably-loading" autoplay loop muted src="media/placeholder.mp4"></video>
+            <video class="hidden" autoplay loop muted src="media/placeholder.mp4"></video>
+            <div id="terminal">
+                <div id="textbox">zi rcw</div>
                 <div class="cursor-animation">_</div>
             </div>
-            <div id="input-annotator"></div>
         </div>
+        <div id="help" class="hidden">
+            <div class="help-inner">
+-<span class="kind valid">z</span>oom
+  -<span class="direction valid">i</span>n
+  -<span class="direction valid">o</span>ut
+
+-<span class="kind valid">p</span>an
+  -<span class="direction valid">l</span>eft
+  -<span class="direction valid">r</span>ight
+  -<span class="direction valid">u</span>p
+  -<span class="direction valid">d</span>own
+
+
+-<span class="kind valid">r</span>otate
+  -<span class="direction valid">c</span>lock<span class="direction valid">w</span>ise
+  -<span class="direction valid">c</span>ounter<span class="direction valid">c</span>lock<span class="direction valid">w</span>ise
+
+-<span class="kind valid">s</span>tatic
+
+-<span class="kind valid">o</span>ther
+            </div></div>
     </body>
 
 
