@@ -2,9 +2,7 @@
 
 ## Server Side
 To run: `fastapi dev main.py`.
-
-Data returned by users will be stored in a JSON file on disk.  
-In the future, we plan to support Firebase.
+Fetches some data from AWS. Stores the eventual tags locally.
 
 ## Front End
 Look, isn't it pretty?

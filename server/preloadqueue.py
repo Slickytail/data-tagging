@@ -1,3 +1,5 @@
+import asyncio
+
 from typing import Iterable
 from collections import deque
 
@@ -26,8 +28,6 @@ class S3PreloadCycle:
         item = self.front.popleft()
         # put the item on the back of the deque
         self.queue.append(item)
-        # fill back to full
-        self.fill()
         return item
 
     def done(self, item: str):
@@ -41,6 +41,8 @@ class S3PreloadCycle:
             # okay, maybe it's actually in the front
             self.front.remove(item)
             # if that didn't throw another error, then we have to preload some new data from the queue
+            # todo: make this be async??
+            # or honestly just a separate thread
             self.fill()
         # okay cool let's remove the cache on disk
         outpath = os.path.join(self.dir, item)
