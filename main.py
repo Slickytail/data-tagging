@@ -41,17 +41,18 @@ queue = S3PreloadCycle(
 )
 log.info(f"Got {len(videos)} videos ({len(queue)} untagged)")
 
+
 # create an async task to write data to the disk
 async def write_data():
     json_data = {x.id: x.dict() for x in videos.values()}
     with open("data.json", "w") as f:
         json.dump(json_data, f)
 
+
 app = FastAPI()
 
 app.mount("/static", StaticFiles(directory="static", html=True), name="static")
 app.mount("/media", StaticFiles(directory="media", html=True), name="media")
-
 
 
 # bind the main page to /, in addition to the static mounting
@@ -83,6 +84,7 @@ async def tag(video_id, result: dm.TagRequest, r: Response, bg: BackgroundTasks)
     videos[video_id].tag = result.tag
     # queue up the background task of writing to disk
     bg.add_task(write_data)
+
 
 @app.get("/next")
 async def next_video(bg: BackgroundTasks) -> dm.NextResponse:

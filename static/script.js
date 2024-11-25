@@ -116,7 +116,7 @@ const HELP_KEY = "Shift";
 let CURRENT_ID = null;
 let NEXT_ID = null;
 let ALL_DONE = false;
-let TEXTBOX_VALUE = "zi rcw"
+let TEXTBOX_VALUE = ""
 let videos = Array.from(document.getElementsByTagName("video"));
 // Textbox Input
 document.addEventListener("keydown", (e) => {
