@@ -1,5 +1,3 @@
-import asyncio
-
 from typing import Iterable
 from collections import deque
 

@@ -1,10 +1,7 @@
 import os
-from collections import deque
 import logging
 import random
 import json
-import asyncio
-import time
 
 from fastapi import FastAPI, Response, BackgroundTasks
 from fastapi.responses import FileResponse
@@ -19,7 +16,7 @@ log = logging.getLogger(__name__)
 
 # App State
 CACHE_DIR = "media/cache"
-AWS_BUCKET = "flim-video"
+AWS_BUCKET = "..."
 # fetch a list of items from s3
 if os.path.exists("data.json"):
     log.info("Loading data from disk")
